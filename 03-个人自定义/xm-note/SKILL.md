@@ -58,7 +58,7 @@ $$
 \ell_i &=\sum_{j=1}^{i-1}e^{x_j-m_i} +e^{x_i-m_i}\\
 &=\sum_{j=1}^{i-1} e^{x_j-m_{i-1}+m_{i-1}-m_i} +e^{x_i-m_i}\\
 &=e^{m_{i-1}-m_i} \sum_{j=1}^{i-1}e^{x_j-m_{i-1}} +e^{x_i-m_i}\\
-&=e^{m_{i-1}-m_i}\ell_{i-1} +e^{x_i-m_i}
+&=e^{m_{i-1}-m_i}\ell_{i-1} +e^{x_i-m_i} 
 \end{aligned}
 $$
 然后我们计算：$p_i=\frac{e^{x_i-m}}{\sum_{j=1}^{N}e^{x_j-m}}$。将 $\displaystyle m_N=\max_{1\leq j\leq N}x_j,\ell_N=\sum_{j=1}^{N}e^{x_j-m_N}$ 代入可得：
@@ -134,8 +134,8 @@ $$
 将其带入：
 $$
 \begin{aligned}
-A^\pi(s_t,a_t) &= Q^\pi(s_t,a_t)-V^\pi(s_t)
-\\
+A^\pi(s_t,a_t) &= Q^\pi(s_t,a_t)-V^\pi(s_t) 
+\\ 
 &= \mathbb E_\pi[ r_t+\gamma V^\pi(s_{t+1}) \mid s_t,a_t ] - V^\pi(s_t)
 \end{aligned}
 $$
@@ -150,7 +150,7 @@ $$
 \\
 &= Q^\pi(s_t,a_t)-V^\pi(s_t)
 \\
-&= A^\pi(s_t,a_t)
+&= A^\pi(s_t,a_t) 
 \end{aligned}
 $$
 如果只考虑当前一步的奖励和下一个状态的价值，那么 $\hat A_t^{(1)}=\delta_t^V$，这里的上标 $(1)$ 表示使用 1 步信息。
@@ -184,7 +184,7 @@ $$
 \\
 &=\delta_t^V +\gamma\lambda\delta_{t+1}^V + \gamma^2\lambda^2\delta_{t+2}^V +\cdots
 \\
-&= \sum_{l=0}^{\infty} (\gamma\lambda)^l\delta_{t+l}^V
+&= \sum_{l=0}^{\infty} (\gamma\lambda)^l\delta_{t+l}^V 
 \end{aligned}
 $$
 第一步乘$1-\lambda$是为了让权重之和为$1$。$\lambda$ 越小，越偏向短期估计。
@@ -194,7 +194,7 @@ $$
 \begin{aligned}
 MHA: O & = \operatorname{Concat}_{i=1}^{h} \left[ \operatorname{softmax} \left(  XW_Q^{(i)}(X W_K^{(i)})^\top / \sqrt{d_k}  \right) XW_V^{(i)} \right]W_O
 \\
-MLA: O & = \operatorname{Concat}_{i=1}^{h} \Bigg[ \operatorname{softmax} \Bigg(  \underbrace{XW_Q^{(i)}}_{Q_i\in\mathbb R^{B\times T\times d_k}} \underbrace{ \left(C^{KV}W_{UK}^{(i)}\right)^\top }_{K_i^\top\in\mathbb R^{B\times d_k\times T}} / \sqrt{d_k} \Bigg) \underbrace{ C^{KV}W_{UV}^{(i)} }_{V_i\in\mathbb R^{B\times T\times d_v}} \Bigg]W_O
+MLA: O & = \operatorname{Concat}_{i=1}^{h} \Bigg[ \operatorname{softmax} \Bigg(  \underbrace{XW_Q^{(i)}}_{Q_i\in\mathbb R^{B\times T\times d_k}} \underbrace{ \left(C^{KV}W_{UK}^{(i)}\right)^\top }_{K_i^\top\in\mathbb R^{B\times d_k\times T}} / \sqrt{d_k} \Bigg) \underbrace{ C^{KV}W_{UV}^{(i)} }_{V_i\in\mathbb R^{B\times T\times d_v}} \Bigg]W_O  
 \\
 & = \sum_{i=1}^{h} \underbrace{ \operatorname{softmax} \left(  X\widetilde W_Q^{(i)}(C^{KV})^\top / \sqrt{d_k} \right) }_{A_i\in\mathbb R^{B\times T\times T}} \underbrace{ C^{KV}\widetilde W_O^{(i)} }_{\mathbb R^{B\times T\times d}}
 \end{aligned}

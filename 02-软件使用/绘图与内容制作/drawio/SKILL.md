@@ -5,7 +5,7 @@ description: 使用本机 draw.io 创建或修改论文流程图、方法框架�
 
 # 用 draw.io 绘图和导出
 
-导出使用 Windows 上的 draw.io 桌面版，已验证版本为 29.3.6。通过 `-DrawioExe` 指定本机可执行文件路径。
+本机 Windows 桌面版安装在 `F:\Tools\drawio\draw.io\draw.io.exe`，已验证版本为 29.3.6。
 
 ## 保存到当前项目
 
@@ -17,7 +17,13 @@ description: 使用本机 draw.io 创建或修改论文流程图、方法框架�
 
 - 修改已有图时使用原有的页面、节点和连线。新图可以直接编写 UTF-8 的未压缩 draw.io XML，页面结构为 `mxfile → diagram → mxGraphModel → root`。
 - `root` 中先放置 `<mxCell id="0"/>` 和 `<mxCell id="1" parent="0"/>`。节点使用唯一 ID、`vertex="1"`、`parent="1"` 和带坐标、宽高的 `mxGeometry as="geometry"`。连线使用 `edge="1"`、`source`、`target` 和 `mxGeometry relative="1" as="geometry"`。转义标签中的 XML 特殊字符。复杂结构参考 [draw.io 文件格式](https://github.com/jgraph/drawio/wiki/File-Format)。
-- 如果本地提供了 `examples/reference.md`，按图的用途查找可参考的布局、分组和标注。论文图先确定主路径和阶段接口，局部图展开关键模块，在张量尺寸或数据类型发生变化的位置标注。按论文的语言和版面统一字体，中文可用 Microsoft YaHei。
+- 如果本地提供了 `examples/reference.md`，新建论文图前查阅其中的作品参考表与绘图要点，按图的用途选最接近的示例，借鉴布局、分组和标注。按论文的语言和版面调整字号与换行。
+
+## 默认字体
+
+- 除非用户另有指定，图中中文统一使用 **宋体（SimSun）**，英文和数字统一使用 **Times New Roman**，包括标题、节点、分组、连线标签和普通文本。
+- 生成 XML 时，在文本所属 `mxCell` 的 `style` 中显式设置字体：纯中文标签使用 `fontFamily=SimSun;`，纯英文或数字标签使用 `fontFamily=Times New Roman;`。
+- 中英混排标签使用 HTML 富文本（`html=1;`），用 `<span style="font-family:SimSun">...</span>` 和 `<span style="font-family:Times New Roman">...</span>` 分别设置中文与英文、数字的字体，并按 XML 属性规则转义 HTML。导出 PNG 后检查字体、换行和文字完整性。
 
 ## 数学公式
 
@@ -43,21 +49,13 @@ description: 使用本机 draw.io 创建或修改论文流程图、方法框架�
 
 ## 导出 PNG
 
-从项目根目录运行以下命令。先创建图件目录并将源文件保存为其中的 `figure01.drawio`，再用 [scripts/export-png.ps1](scripts/export-png.ps1) 导出。如果单独安装了此技能，请将 `$drawioSkillDir` 设为当前 `SKILL.md` 所在目录。
+从项目根目录运行以下命令。先创建图件目录并将源文件保存为其中的 `figure01.drawio`，再用 [scripts/export-png.ps1](scripts/export-png.ps1) 导出。
 
 ```powershell
 $drawioDir = Join-Path (Get-Location) 'assets\drawio'
 $null = [System.IO.Directory]::CreateDirectory($drawioDir)
-$skillsRoot = if ($env:CODEX_HOME) {
-    Join-Path $env:CODEX_HOME 'skills'
-} else {
-    Join-Path ([Environment]::GetFolderPath('UserProfile')) '.codex\skills'
-}
-$drawioSkillDir = Join-Path $skillsRoot '02-软件使用\绘图与内容制作\drawio'
-$drawioScript = Join-Path $drawioSkillDir 'scripts\export-png.ps1'
-$drawioExe = 'C:\Program Files\draw.io\draw.io.exe' # 改为本机安装路径
 # 将源文件保存到 $drawioDir 下，再运行导出命令。
-& $drawioScript -SourcePath (Join-Path $drawioDir 'figure01.drawio') -DrawioExe $drawioExe
+& 'C:\Users\Administrator\.codex\skills\02-软件使用\绘图与内容制作\drawio\scripts\export-png.ps1' -SourcePath (Join-Path $drawioDir 'figure01.drawio')
 ```
 
 默认导出第一页，使用 3 倍倍率和透明背景，成品 PNG 的四边各留 5 个透明像素。新建图的 `mxGraphModel` 可以用 `background="none"`。脚本在导出时处理已有图的画布底色，保留源文件。
