@@ -16,7 +16,9 @@ param(
 
     [string]$DrawioExe = 'F:\Tools\drawio\draw.io\draw.io.exe',
 
-    [switch]$Overwrite
+    [switch]$Overwrite,
+
+    [switch]$Transparent
 )
 
 $ErrorActionPreference = 'Stop'
@@ -103,6 +105,7 @@ try {
         $renderSource = $temporaryXml
     }
 
+    # Keep alpha in the intermediate render so content bounds exclude the page.
     $pngOptions = '--format png --transparent --scale {0} --border 1 --page-index {1}' -f $scaleArgument, $Page
     Invoke-DrawioExport $pngOptions $renderSource $renderedPng
     Add-Type -AssemblyName System.Drawing
@@ -124,11 +127,21 @@ try {
         }
         $width = $content.Width + 2 * $Border
         $height = $content.Height + 2 * $Border
-        $png = [System.Drawing.Bitmap]::new($width, $height, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+        $pixelFormat = if ($Transparent) {
+            [System.Drawing.Imaging.PixelFormat]::Format32bppArgb
+        } else {
+            [System.Drawing.Imaging.PixelFormat]::Format24bppRgb
+        }
+        $png = [System.Drawing.Bitmap]::new($width, $height, $pixelFormat)
         try {
             $graphics = [System.Drawing.Graphics]::FromImage($png)
             try {
-                $graphics.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
+                if ($Transparent) {
+                    $graphics.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceCopy
+                } else {
+                    $graphics.Clear([System.Drawing.Color]::White)
+                    $graphics.CompositingMode = [System.Drawing.Drawing2D.CompositingMode]::SourceOver
+                }
                 $destination = [System.Drawing.Rectangle]::new($Border, $Border, $content.Width, $content.Height)
                 $graphics.DrawImage($image, $destination, $content, [System.Drawing.GraphicsUnit]::Pixel)
             } finally {

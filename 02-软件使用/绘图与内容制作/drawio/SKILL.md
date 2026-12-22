@@ -47,6 +47,13 @@ description: 使用本机 draw.io 创建或修改论文流程图、方法框架�
 
 新建箭头默认使用 **2 pt、`#66CCFF`**，在连线的样式中写入 `strokeWidth=2;strokeColor=#66CCFF;`。这些默认值适用于新建元素，按用户要求调整已有图的样式。
 
+## 箭头标注与节点留白
+
+- **箭头文字放在线旁，底色透明。** 水平线的标注放在上方或下方，竖线的标注放在左侧或右侧。让文字与线段、箭头尖端及折点之间留出清晰的间隙。空间不足时移动标注或调整走线，避免用白底遮线。
+- 连线自带标签设置 `labelBackgroundColor=none;labelBorderColor=none;`，通过相对 `mxGeometry` 的 `y` 或 `mxPoint as="offset"` 将文字移到线旁。独立标注使用 `fillColor=none;strokeColor=none;`，HTML 文本也保持透明。即使最终导出白底，标注仍应透出所在分组的底色。
+- **方框按内容紧凑排布。** 先确定字号和换行，再根据最长一行的实际宽度及所有行的总高度调整方框，只留少量均匀内边距。短标签用小框，避免为统一框宽而保留大片空白。为文字、公式和连接点留足空间，分组框还要容纳内部走线。
+- 导出后按实际阅读尺寸检查文字是否压线、贴边、被截断或意外换行，并收紧留白过多的节点。
+
 ## 导出 PNG
 
 从项目根目录运行以下命令。先创建图件目录并将源文件保存为其中的 `figure01.drawio`，再用 [scripts/export-png.ps1](scripts/export-png.ps1) 导出。
@@ -58,6 +65,6 @@ $null = [System.IO.Directory]::CreateDirectory($drawioDir)
 & 'C:\Users\Administrator\.codex\skills\02-软件使用\绘图与内容制作\drawio\scripts\export-png.ps1' -SourcePath (Join-Path $drawioDir 'figure01.drawio')
 ```
 
-默认导出第一页，使用 3 倍倍率和透明背景，成品 PNG 的四边各留 5 个透明像素。新建图的 `mxGraphModel` 可以用 `background="none"`。脚本在导出时处理已有图的画布底色，保留源文件。
+默认导出第一页，使用 3 倍倍率和**不透明纯白背景（`#FFFFFF`）**，四边各留 5 个白色像素。脚本先按可见内容裁边，再合成白底，保留源文件和标注的透明样式。仅在用户明确要求透明 PNG 时传入 `-Transparent`。使用桌面版手动导出时，默认选用白色画布并关闭透明背景选项。
 
 PNG 写到源文件旁边。用 `-Page` 指定从 1 开始的页码，`-Scale` 修改倍率，`-Border` 修改成品留白的像素数。多页分别导出时，用 `-OutputPath` 为每页指定 `assets/drawio` 下的不同文件名。用 `-DrawioExe` 指定其他安装路径。重新导出并更新已有 PNG 时传入 `-Overwrite`。脚本校验 PNG 并报告尺寸。
